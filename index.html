@@ -3566,6 +3566,38 @@ function setOctaveFootswitchState(enabled) {
     document.getElementById('octaveFootswitch').classList.toggle('active', !!enabled);
 }
 
+        // ==================== TELA SEMPRE ATIVA (WAKE LOCK) ====================
+        // Mantém a tela ligada enquanto o GP5 Controller estiver visível.
+        let gp5ScreenWakeLock = null;
+
+        async function keepScreenAwake() {
+            if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+            try {
+                if (gp5ScreenWakeLock && !gp5ScreenWakeLock.released) return;
+                gp5ScreenWakeLock = await navigator.wakeLock.request('screen');
+                gp5ScreenWakeLock.addEventListener('release', () => {
+                    gp5ScreenWakeLock = null;
+                });
+            } catch (error) {
+                // O navegador pode negar o bloqueio (por exemplo, economia de bateria).
+                console.warn('[GP5] Não foi possível manter a tela ligada:', error);
+            }
+        }
+
+        // O Android libera o Wake Lock quando a página fica em segundo plano.
+        // Solicita novamente ao voltar para o aplicativo.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                keepScreenAwake();
+            } else if (gp5ScreenWakeLock) {
+                gp5ScreenWakeLock.release().catch(() => {});
+                gp5ScreenWakeLock = null;
+            }
+        });
+
+        // Solicita o bloqueio assim que a interface estiver pronta.
+        keepScreenAwake();
+
         // ==================== INICIALIZAÇÃO ====================
         // Este controle não depende dos arquivos de configuração da GP5.
         // Registra o evento imediatamente, antes dos fetches assíncronos de init().
