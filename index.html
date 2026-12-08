@@ -1208,6 +1208,7 @@ body.editor-mode .preset-library { display:block !important; }
                     <label for="presetVisibleCount">CENAS</label>
                     <select id="presetVisibleCount" aria-label="Quantidade de cenas visíveis">
                         <option value="4">4</option>
+                        <option value="6">6</option>
                         <option value="8" selected>8</option>
                     </select>
                 </div>
@@ -3483,12 +3484,12 @@ function showPresetPage() {
     // Keep the state synchronized with the visible selector, including on startup.
     if (countSelect) {
         const selectedCount = Number(countSelect.value);
-        presetVisibleCount = [4, 8].includes(selectedCount) ? selectedCount : 8;
+        presetVisibleCount = [4, 6, 8].includes(selectedCount) ? selectedCount : 8;
     }
     presetVisibleCount = Math.max(1, Math.min(TOTAL_QUICK_PRESETS, Number(presetVisibleCount) || 8));
 
     if (pedalContainer) {
-        pedalContainer.style.gridTemplateColumns = presetVisibleCount === 4 ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))';
+        pedalContainer.style.gridTemplateColumns = presetVisibleCount === 4 ? 'repeat(2, minmax(0, 1fr))' : presetVisibleCount === 6 ? 'repeat(3, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))';
         pedalContainer.dataset.sceneCount = String(presetVisibleCount);
     }
 
